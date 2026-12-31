@@ -185,7 +185,7 @@ ui_update_settings.forEach((id) => {
 })
 
 function show_connectable(submenu_root, node) {
-    if (running_nodes2()) return; // nodes2 has broken this...
+    if (running_nodes2()) return; // nodes2 doesn't use this mechanism
     node.inputs.forEach((input, i) => {
         const current_element = submenu_root?.querySelector(`:nth-child(${i+1})`);
         if (current_element) current_element.style.borderLeft = (is_connectable(node,input.name)) ? "2px solid #484" : "";
@@ -222,6 +222,7 @@ function widget_ue_submenu(value, options, e, menu, node) {
     if (!(node.properties.ue_properties.input_ue_unconnectable)) node.properties.ue_properties.input_ue_unconnectable = {};
 
     const label_to_name = {}
+
     node.inputs
         .filter(i => !i.hidden)
         .filter(i => !i.name?.includes('$$'))
@@ -240,12 +241,16 @@ function widget_ue_submenu(value, options, e, menu, node) {
             const name = label_to_name[label];
             toggle_connectable(node, name);
             shared.linkRenderController.mark_link_list_outdated();
-            show_connectable(parentElement, node)
+            if (running_nodes2()) {
+                this.innerText = (this.innerText.startsWith("☐ ") ? "☑ " : "☐ ") + label.substring(2)
+            } else {
+                show_connectable(parentElement, node)
+            }
             return true; // keep open
         },
         parentMenu: menu, node:node}
     )
-    show_connectable(submenu.root, node)
+    if (!running_nodes2()) show_connectable(submenu.root, node)
 }
 
 function show_broadcasting(submenu_root, node) {
