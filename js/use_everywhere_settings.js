@@ -289,12 +289,16 @@ function output_ue_submenu(value, options, e, menu, node) {
             const name = label_to_name[label];
             toggle_broadcasting(node, name);
             shared.linkRenderController.mark_link_list_outdated();
-            show_broadcasting(parentElement, node)
+            if (running_nodes2()){
+                this.innerText = (this.innerText.startsWith("☐ ") ? "☑ " : "☐ ") + label.substring(2)
+            } else {
+                show_broadcasting(parentElement, node)
+            }
             return true; // keep open
         },
         parentMenu: menu, node:node}
     )
-    show_broadcasting(submenu.root, node)
+    if (!running_nodes2()) show_broadcasting(submenu.root, node)
 }
 
 export function add_extra_menu_items(node) {
